@@ -1,0 +1,3 @@
+# Playwright 已列入 requirements.txt。
+# 新环境在 pip install 后务必执行一次：
+#   playwright install chromium

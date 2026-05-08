@@ -1,0 +1,250 @@
+/* Glassmorphism auth — layout aligned to reference mockup */
+
+.glass-auth-page {
+  min-height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px 64px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: auto;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 30%, rgba(236, 72, 153, 0.45), transparent 55%),
+    radial-gradient(ellipse 70% 55% at 80% 20%, rgba(139, 92, 246, 0.5), transparent 50%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, rgba(30, 58, 138, 0.55), transparent 55%),
+    linear-gradient(165deg, #7c3aed 0%, #4c1d95 35%, #1e3a8a 70%, #172554 100%);
+}
+
+.glass-auth-back {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+}
+
+.glass-auth-back:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.glass-auth-stage {
+  position: relative;
+  width: 100%;
+  max-width: 22rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2.25rem;
+}
+
+.glass-auth-card {
+  position: relative;
+  width: 100%;
+  padding: 2.75rem 1.75rem 2rem;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 8px 32px rgba(30, 58, 138, 0.25),
+    0 2px 12px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.glass-auth-avatar-badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #1e3a5f 0%, #172554 100%);
+  box-shadow:
+    0 6px 20px rgba(15, 23, 42, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.glass-auth-avatar-badge svg {
+  width: 1.85rem;
+  height: 1.85rem;
+  color: #fff;
+  opacity: 0.95;
+}
+
+.glass-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+.glass-auth-field {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+
+.glass-auth-field-icon {
+  flex-shrink: 0;
+  width: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #1e3a5f 0%, #172554 100%);
+  color: #fff;
+}
+
+.glass-auth-field-icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  opacity: 0.95;
+}
+
+.glass-auth-field input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 0.9rem 1rem;
+  font: inherit;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.95);
+  background: rgba(30, 58, 95, 0.55);
+}
+
+.glass-auth-field input::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+  font-style: normal;
+}
+
+.glass-auth-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 0.25rem;
+  padding: 0 2px;
+}
+
+.glass-auth-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e3a5f;
+  cursor: pointer;
+  user-select: none;
+}
+
+.glass-auth-remember input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: #1e3a5f;
+  cursor: pointer;
+}
+
+.glass-auth-forgot {
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 500;
+  color: #1e3a5f;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 0;
+}
+
+.glass-auth-forgot:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.glass-auth-submit {
+  margin-top: -1.15rem;
+  position: relative;
+  z-index: 3;
+  width: 72%;
+  max-width: 15rem;
+  padding: 0.95rem 1.5rem;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(180deg, #d1d5db 0%, #9ca3af 35%, #64748b 100%);
+  box-shadow:
+    0 6px 18px rgba(15, 23, 42, 0.35),
+    0 2px 6px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition:
+    transform 0.12s ease,
+    filter 0.12s ease;
+}
+
+.glass-auth-submit:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.glass-auth-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.glass-auth-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #7f1d1d;
+  background: rgba(254, 226, 226, 0.95);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+}
+
+.glass-auth-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(30, 58, 95, 0.9);
+  text-align: center;
+}
+
+.glass-auth-link-inline {
+  color: #1e3a5f;
+  font-weight: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+  .glass-auth-remember,
+  .glass-auth-forgot {
+    color: rgba(30, 58, 95, 0.95);
+  }
+}
