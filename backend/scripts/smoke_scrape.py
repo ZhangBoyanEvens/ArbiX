@@ -2,13 +2,19 @@
 import sys
 from pathlib import Path
 
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from main import (
     extract_listings,
     extract_prices_regex,
     fetch_html_basic,
-    carousell_search_url,
+    mercari_search_url,
     run_scrape,
 )
 
@@ -16,7 +22,7 @@ from main import (
 def main() -> None:
     queries = ["guitar", "iphone 13"]
     for q in queries:
-        url = carousell_search_url(q)
+        url = mercari_search_url(q)
         h, err = fetch_html_basic(url)
         print(f"[{q}] fetch_bytes={len(h or '')} err={err}")
         if h:

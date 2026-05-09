@@ -8,20 +8,17 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Literal
-from urllib.parse import quote, urlparse
+from urllib.parse import quote
 
 import httpx
 from dotenv import load_dotenv
 from bs4 import BeautifulSoup
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(_REPO_ROOT / ".env")
-
-import db as db_mod
 
 # DeepSeek（OpenAI 兼容接口，密钥仅后端读取，勿使用 VITE_ 暴露到前端）
 DEEPSEEK_API_KEY = (os.getenv("DEEPSEEK_API_KEY") or "").strip()
@@ -224,84 +221,33 @@ def _format_listed_hours_for_row(hours: float | None) -> str:
     return f"{hours:.6g}"
 
 
-def _urls_from_img_or_source(el) -> list[str]:
-    """Collect candidate URLs from lazy-load attrs and srcset."""
-    out: list[str] = []
-    if el.name == "img":
-        for attr in (
-            "src",
-            "data-src",
-            "data-lazy-src",
-            "data-original",
-            "data-lazy",
-            "data-image",
-        ):
-            v = (el.get(attr) or "").strip()
-            if v:
-                out.append(v)
-    if el.name in ("img", "source"):
-        ss = (el.get("srcset") or "").strip()
-        if ss:
-            for chunk in ss.split(","):
-                part = chunk.strip().split()
-                if part:
-                    out.append(part[0])
-    return out
-
-
-def _is_karousell_listing_asset_url(absu: str) -> bool:
-    """Karousell uses several CDNs (not only media.karousell.com)."""
-    u = (absu or "").strip().lower()
-    if not u or u.startswith("data:"):
-        return False
-    if "/components/" in u or "/build/" in u:
-        return False
-    try:
-        if u.startswith("//"):
-            u = "https:" + u
-        p = urlparse(u)
-        host = (p.hostname or "").lower()
-        path = (p.path or "").lower()
-    except Exception:
-        return False
-    if host.endswith(".karousell.com") or host == "karousell.com":
-        return True
-    if host in ("www.carousell.sg", "carousell.sg") and (
-        "/media/" in path or "photo" in path or "product" in path
-    ):
-        return True
-    return False
-
-
 def _pick_card_cover_image(card) -> str:
     """Pick main listing photo; skip Karousell badges / tiny icons."""
     fallback = ""
-    for el in card.find_all(["img", "source"]):
-        for raw in _urls_from_img_or_source(el):
-            src = raw.strip()
-            if not src or src.startswith("data:"):
-                continue
-            absu = _abs_media_url(src)
-            if not absu or not _is_karousell_listing_asset_url(absu):
-                continue
-            if el.name == "img":
-                style = (el.get("style") or "").replace(" ", "").lower()
-                if "height:18px" in style or "height:16px" in style:
-                    continue
-                if el.get("aria-hidden") == "true" and "height:18px" in style:
-                    continue
-            low = absu.lower()
-            if (
-                "/cgproduct/" in low
-                or "/media/photos/" in low
-                or "image_thumbnail" in low
-                or "/products/" in low
-                or "sl3-cdn" in low
-                or "mweb-cdn" in low
-            ):
-                return absu
-            if not fallback:
-                fallback = absu
+    for img in card.find_all("img", src=True):
+        src = (img.get("src") or "").strip()
+        if not src or src.startswith("data:"):
+            continue
+        if "media.karousell.com" not in src:
+            continue
+        if "/components/" in src or "/build/" in src:
+            continue
+        style = (img.get("style") or "").replace(" ", "").lower()
+        if "height:18px" in style or "height:16px" in style:
+            continue
+        if img.get("aria-hidden") == "true" and "height:18px" in style:
+            continue
+        absu = _abs_media_url(src)
+        if not absu:
+            continue
+        if (
+            "/cgproduct/" in src
+            or "/media/photos/" in src
+            or "image_thumbnail" in src
+        ):
+            return absu
+        if not fallback:
+            fallback = absu
     return fallback
 
 
@@ -939,65 +885,6 @@ def deepseek_env_status():
         "chat_completions_url": f"{DEEPSEEK_API_BASE}/v1/chat/completions",
         "default_model": DEEPSEEK_MODEL,
     }
-
-
-@app.get("/integrations/database")
-def database_status():
-    """Postgres（如 Neon）是否已配置且可连通（不返回连接串）。"""
-    return db_mod.healthcheck()
-
-
-def _allowed_listing_image_host(host: str) -> bool:
-    h = (host or "").lower()
-    return (
-        h.endswith(".karousell.com")
-        or h == "karousell.com"
-        or h.endswith(".carousell.sg")
-        or h == "carousell.sg"
-        or h.endswith(".carousell.com")
-        or h == "carousell.com"
-    )
-
-
-@app.get("/proxy-listing-image")
-def proxy_listing_image(url: str):
-    """
-    代拉 Carousell 图片：本地页面直连 CDN 常因 Referer/防盗链失败，
-    后端带 carousell.sg Referer 再返回字节流。
-    """
-    if not url or len(url) > 4096:
-        raise HTTPException(status_code=400, detail="bad url")
-    try:
-        p = urlparse(url)
-        host = (p.hostname or "").lower()
-        scheme = (p.scheme or "").lower()
-    except Exception:
-        raise HTTPException(status_code=400, detail="bad url")
-    if scheme not in ("http", "https"):
-        raise HTTPException(status_code=400, detail="bad url")
-    if not _allowed_listing_image_host(host):
-        raise HTTPException(status_code=400, detail="host not allowed")
-    try:
-        r = httpx.get(
-            url,
-            timeout=25.0,
-            follow_redirects=True,
-            headers={
-                "User-Agent": _DEFAULT_UA,
-                "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
-                "Referer": "https://www.carousell.sg/",
-            },
-        )
-    except httpx.HTTPError:
-        raise HTTPException(status_code=502, detail="fetch failed")
-    if r.status_code != 200:
-        raise HTTPException(
-            status_code=502, detail=f"upstream status {r.status_code}"
-        )
-    ct = (r.headers.get("content-type") or "image/jpeg").split(";")[0].strip()
-    if not ct.startswith("image/"):
-        ct = "image/jpeg"
-    return Response(content=r.content, media_type=ct)
 
 
 class SitePayloadsBody(BaseModel):
