@@ -1,4 +1,6 @@
-"""Smoke test: run from repo root or backend: python scripts/smoke_scrape.py"""
+"""Smoke test from backend/: python scripts/smoke_scrape.py"""
+from __future__ import annotations
+
 import sys
 from pathlib import Path
 
@@ -10,34 +12,35 @@ if hasattr(sys.stdout, "reconfigure"):
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from main import (
+from scraper.parsing import (
+    carousell_search_url,
     extract_listings,
     extract_prices_regex,
-    fetch_html_basic,
-    mercari_search_url,
-    run_scrape,
 )
+from scraper.sync_fetch import fetch_html_basic_sync
 
 
 def main() -> None:
-    queries = ["guitar", "iphone 13"]
+    queries = ["guitar"]
     for q in queries:
-        url = mercari_search_url(q)
-        h, err = fetch_html_basic(url)
+        url = carousell_search_url(q)
+        h, err = fetch_html_basic_sync(url)
         print(f"[{q}] fetch_bytes={len(h or '')} err={err}")
         if h:
             rx = len(extract_prices_regex(h))
             li = len(extract_listings(h))
             print(f"[{q}] regex_prices={rx} listing_rows={li}")
 
-    print("--- run_scrape modes (guitar) ---")
-    for mode in ("basic", "advanced", "browser"):
-        r = run_scrape("guitar", mode)  # type: ignore[arg-type]
-        note = r.get("scrape_note")
-        print(
-            f"{mode}: listings={len(r.get('listings') or [])} "
-            f"prices={len(r['prices'])} note_len={len(note or '')}"
-        )
+    print("--- main.run_scrape (async queue, guitar basic) ---")
+    import main as app_main
+
+    r = app_main.main("guitar")
+    print(
+        "listings=",
+        len(r.get("listings") or []),
+        "keys=",
+        list(r.keys())[:8],
+    )
 
 
 if __name__ == "__main__":

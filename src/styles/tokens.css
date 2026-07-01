@@ -1,0 +1,56 @@
+/**
+ * Design tokens — English UI · system sans-serif · 8px grid
+ */
+
+:root {
+  --font-sans:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-bold: 700;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.75rem;
+
+  --leading-tight: 1.2;
+  --leading-heading: 1.25;
+  --leading-body: 1.5;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --layout-header-h: 4rem;
+  --brand-mark-h: 2.5rem;
+  --font-brand: 'Kranky', cursive;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  --color-bg: #000000;
+  --color-surface: #121212;
+  --color-surface-raised: #1c1c1e;
+  --color-text-primary: #e4e4e7;
+  --color-text-secondary: #a1a1aa;
+  --color-accent: #5b8def;
+  --color-border: #2e2e32;
+  --color-danger: #e57373;
+
+  color-scheme: dark;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --text-base: 1.0625rem;
+  }
+}
