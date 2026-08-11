@@ -2,6 +2,7 @@ import { Layout, Space, Typography } from 'antd'
 import type { ReactNode } from 'react'
 import type { NavId } from '../../lib/types'
 import { AppAccountSlot } from './AppAccountSlot'
+import { CurrencySelect } from './CurrencySelect'
 import { AppSider } from './AppSider'
 import { PAGE_TITLES, navItemFor } from './navItems'
 
@@ -46,6 +47,7 @@ export function AppLayout({ active, onNavigate, children }: AppLayoutProps) {
             </Space>
           </div>
           <div className="app-layout__account">
+            <CurrencySelect />
             <AppAccountSlot />
           </div>
         </Header>

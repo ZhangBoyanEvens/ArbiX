@@ -99,6 +99,30 @@ export function fetchDatabaseStatus() {
   return apiFetch<IntegrationStatus>('/integrations/database')
 }
 
+export type ArbixDbStats = {
+  configured?: boolean
+  reachable?: boolean
+  error?: string
+  tables?: string[]
+  counts?: {
+    users: number
+    tasks: number
+    tasks_ok: number
+    price_snapshots: number
+  }
+  recent_tasks?: {
+    id: string
+    task_name: string
+    result_status: string
+    uid: number
+    created_at: number
+  }[]
+}
+
+export function fetchArbixDbStats() {
+  return apiFetch<ArbixDbStats>('/integrations/database/arbix-stats')
+}
+
 export function fetchTasks(
   authHeaders: Record<string, string>,
   refreshAuthHeaders?: () => Promise<Record<string, string>>,

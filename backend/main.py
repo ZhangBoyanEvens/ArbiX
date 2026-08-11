@@ -114,6 +114,74 @@ def database_status() -> dict[str, Any]:
         return {"configured": True, "reachable": False}
 
 
+@app.get("/integrations/database/arbix-stats")
+def arbix_database_stats() -> dict[str, Any]:
+    """ArbiX table counts for the /arbixdbd dashboard (no PII)."""
+    url = (os.getenv("DATABASE_URL") or "").strip()
+    if not url:
+        return {"configured": False, "reachable": False}
+    eng = get_auth_engine()
+    if eng is None:
+        return {"configured": True, "reachable": False}
+    try:
+        from sqlalchemy import text
+
+        with eng.connect() as conn:
+            conn.execute(text("SELECT 1"))
+            users = int(conn.execute(text("SELECT count(*) FROM u")).scalar() or 0)
+            tasks = int(conn.execute(text("SELECT count(*) FROM t")).scalar() or 0)
+            ok_tasks = int(
+                conn.execute(
+                    text("SELECT count(*) FROM t WHERE result_status = 'ok'")
+                ).scalar()
+                or 0
+            )
+            try:
+                snapshots = int(
+                    conn.execute(text("SELECT count(*) FROM price_snapshots")).scalar()
+                    or 0
+                )
+            except Exception:
+                snapshots = 0
+            task_rows = conn.execute(
+                text(
+                    """
+                    SELECT id, task_name, result_status, uid, created_at
+                    FROM t
+                    ORDER BY created_at DESC
+                    LIMIT 50
+                    """
+                )
+            ).fetchall()
+        return {
+            "configured": True,
+            "reachable": True,
+            "tables": ["u", "t", "price_snapshots"],
+            "counts": {
+                "users": users,
+                "tasks": tasks,
+                "tasks_ok": ok_tasks,
+                "price_snapshots": snapshots,
+            },
+            "recent_tasks": [
+                {
+                    "id": str(r.id),
+                    "task_name": str(r.task_name),
+                    "result_status": str(r.result_status),
+                    "uid": int(r.uid),
+                    "created_at": int(r.created_at),
+                }
+                for r in task_rows
+            ],
+        }
+    except Exception as exc:
+        return {
+            "configured": True,
+            "reachable": False,
+            "error": str(exc)[:400],
+        }
+
+
 class SitePayloadsBody(BaseModel):
     query: str
     scrape_mode: ScrapeMode = Field(default="basic")

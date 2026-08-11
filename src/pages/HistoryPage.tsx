@@ -4,10 +4,12 @@ import type { ColumnsType } from 'antd/es/table'
 import dayjs from 'dayjs'
 import { useMemo } from 'react'
 import { AuthGate } from '../components/layout/AuthGate'
+import { useCurrency } from '../context/CurrencyProvider'
 import { useUserTasks } from '../hooks/useUserTasks'
 import type { TaskRow } from '../lib/types'
 
 export function HistoryPage() {
+  const { formatPrice } = useCurrency()
   const { tasks, loading, reload } = useUserTasks()
 
   const sorted = useMemo(
@@ -53,8 +55,8 @@ export function HistoryPage() {
       key: 'range',
       width: 140,
       render: (_, row) => {
-        const min = row.price_min != null ? `S$${row.price_min}` : '—'
-        const max = row.price_max != null ? `S$${row.price_max}` : '—'
+        const min = row.price_min != null ? formatPrice(row.price_min) : '—'
+        const max = row.price_max != null ? formatPrice(row.price_max) : '—'
         return `${min} – ${max}`
       },
     },

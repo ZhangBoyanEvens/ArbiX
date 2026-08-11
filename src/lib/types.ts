@@ -5,6 +5,7 @@ export type NavId =
   | 'history'
   | 'analytics'
   | 'settings'
+  | 'arbixdbd'
 
 export type TaskResult = {
   status: 'pending' | 'error' | 'ok'

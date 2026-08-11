@@ -14,6 +14,7 @@ import {
 import type { ColumnsType } from 'antd/es/table'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthGate } from '../components/layout/AuthGate'
+import { useCurrency } from '../context/CurrencyProvider'
 import { useUserTasks } from '../hooks/useUserTasks'
 import type { ListingRow } from '../lib/types'
 
@@ -21,6 +22,7 @@ const PAGE_SIZE = 16
 const COLUMN_ROWS = 8
 
 export function ResultsPage() {
+  const { formatListingPrice } = useCurrency()
   const { tasks, loading, reload, loadTaskDetail, taskDetails, detailLoading } =
     useUserTasks()
   const [taskId, setTaskId] = useState<string>()
@@ -75,6 +77,7 @@ export function ResultsPage() {
       dataIndex: 'price',
       key: 'price',
       width: 120,
+      render: (price: string | undefined) => formatListingPrice(price),
     },
     {
       title: 'Condition',

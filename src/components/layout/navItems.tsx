@@ -1,6 +1,7 @@
 import {
   BarChartOutlined,
   ClockCircleOutlined,
+  DatabaseOutlined,
   HomeOutlined,
   SettingOutlined,
   TableOutlined,
@@ -22,6 +23,7 @@ const NAV_ITEMS: NavItemDef[] = [
   { key: 'history', label: 'History', icon: <ClockCircleOutlined /> },
   { key: 'analytics', label: 'Analytics', icon: <BarChartOutlined /> },
   { key: 'settings', label: 'Settings', icon: <SettingOutlined /> },
+  { key: 'arbixdbd', label: 'ArbiX DB', icon: <DatabaseOutlined /> },
 ]
 
 export const NAV_GROUPS: { key: string; label: string; items: NavId[] }[] = [
@@ -33,7 +35,7 @@ export const NAV_GROUPS: { key: string; label: string; items: NavId[] }[] = [
   {
     key: 'system',
     label: 'System',
-    items: ['settings'],
+    items: ['settings', 'arbixdbd'],
   },
 ]
 
@@ -44,6 +46,17 @@ export const PAGE_TITLES: Record<NavId, string> = {
   history: 'Task history',
   analytics: 'Analytics',
   settings: 'Settings',
+  arbixdbd: 'ArbiX DB',
+}
+
+/** Pathname for URL-synced pages (SPA). Others stay on `/`. */
+export const NAV_PATH: Partial<Record<NavId, string>> = {
+  arbixdbd: '/arbixdbd',
+}
+
+export function navIdFromPath(pathname: string): NavId | null {
+  const hit = Object.entries(NAV_PATH).find(([, path]) => path === pathname)
+  return hit ? (hit[0] as NavId) : null
 }
 
 const navByKey = Object.fromEntries(NAV_ITEMS.map((item) => [item.key, item])) as Record<

@@ -33,7 +33,7 @@ import dayjs, { type Dayjs } from 'dayjs'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { AuthGate } from '../components/layout/AuthGate'
-
+import { useCurrency } from '../context/CurrencyProvider'
 import { useApi } from '../hooks/useApi'
 
 import { useUserTasks } from '../hooks/useUserTasks'
@@ -45,18 +45,6 @@ import type { AnalyticsDashboard } from '../lib/types'
 
 
 const { RangePicker } = DatePicker
-
-
-
-function formatPrice(value: number | null | undefined): string {
-
-  if (value == null) return '—'
-
-  return `S$${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
-
-}
-
-
 
 function formatDelta(delta: number | null | undefined): string | undefined {
 
@@ -71,7 +59,7 @@ function formatDelta(delta: number | null | undefined): string | undefined {
 
 
 export function AnalyticsPage() {
-
+  const { formatPrice } = useCurrency()
   const { getAuthHeaders } = useApi()
 
   const { tasks, loading: tasksLoading } = useUserTasks({ showError: false })
@@ -168,29 +156,22 @@ export function AnalyticsPage() {
 
 
 
-  const lineConfig = {
-
-    data: chartData,
-
-    xField: 'date',
-
-    yField: 'value',
-
-    smooth: true,
-
-    height: 280,
-
-    style: { stroke: '#5b8def', lineWidth: 2 },
-
-    point: { size: 3, shape: 'circle' },
-
-    axis: {
-
-      x: { labelFormatter: (v: string) => dayjs(v).format('D MMM') },
-
-    },
-
-  }
+  const lineConfig = useMemo(
+    () => ({
+      data: chartData,
+      xField: 'date',
+      yField: 'value',
+      smooth: true,
+      height: 280,
+      style: { stroke: '#5b8def', lineWidth: 2 },
+      point: { size: 3, shape: 'circle' },
+      axis: {
+        x: { labelFormatter: (v: string) => dayjs(v).format('D MMM') },
+        y: { labelFormatter: (v: number) => formatPrice(v) },
+      },
+    }),
+    [chartData, formatPrice],
+  )
 
 
 

@@ -16,7 +16,9 @@ import {
 import type { ColumnsType } from 'antd/es/table'
 import { useCallback, useState } from 'react'
 import { AuthGate } from '../components/layout/AuthGate'
+import { useCurrency } from '../context/CurrencyProvider'
 import { useApi } from '../hooks/useApi'
+import { convertFromSgd } from '../lib/currency'
 import { useUserTasks } from '../hooks/useUserTasks'
 import { ApiError, createTask, patchTask, runTask } from '../lib/api'
 import type { TaskRow } from '../lib/types'
@@ -53,7 +55,7 @@ const INTERVAL_OPTIONS = [
   { value: '7d', label: '1 week' },
 ]
 
-function TaskFormFields() {
+function TaskFormFields({ currencySymbol }: { currencySymbol: string }) {
   return (
     <>
       <Form.Item
@@ -83,10 +85,10 @@ function TaskFormFields() {
       </Space>
       <Space size="middle" style={{ display: 'flex' }} align="start">
         <Form.Item name="price_min" label="Min price" style={{ flex: 1 }}>
-          <InputNumber min={0} style={{ width: '100%' }} placeholder="S$" />
+          <InputNumber min={0} style={{ width: '100%' }} placeholder={currencySymbol} />
         </Form.Item>
         <Form.Item name="price_max" label="Max price" style={{ flex: 1 }}>
-          <InputNumber min={0} style={{ width: '100%' }} placeholder="S$" />
+          <InputNumber min={0} style={{ width: '100%' }} placeholder={currencySymbol} />
         </Form.Item>
       </Space>
       <Form.Item name="scrape_interval" label="Scrape interval">
@@ -108,6 +110,7 @@ function TaskFormFields() {
 }
 
 export function TasksPage() {
+  const { currencySymbol, currency, rates, toSgd } = useCurrency()
   const { getAuthHeaders } = useApi()
   const { tasks, loading, reload } = useUserTasks()
   const [modalOpen, setModalOpen] = useState(false)
@@ -139,8 +142,14 @@ export function TasksPage() {
       quantity: task.quantity,
       ai_insight: task.ai_insight,
       enabled: task.enabled,
-      price_min: task.price_min ?? undefined,
-      price_max: task.price_max ?? undefined,
+      price_min:
+        task.price_min != null
+          ? convertFromSgd(task.price_min, currency, rates)
+          : undefined,
+      price_max:
+        task.price_max != null
+          ? convertFromSgd(task.price_max, currency, rates)
+          : undefined,
       scrape_interval: task.scrape_interval ?? undefined,
     })
     setModalOpen(true)
@@ -198,8 +207,10 @@ export function TasksPage() {
           quantity: values.quantity,
           ai_insight: values.ai_insight,
           enabled: values.enabled,
-          price_min: values.price_min ?? null,
-          price_max: values.price_max ?? null,
+          price_min:
+            values.price_min != null ? toSgd(values.price_min) : null,
+          price_max:
+            values.price_max != null ? toSgd(values.price_max) : null,
           scrape_interval: values.scrape_interval ?? null,
         })
         message.success('Task updated')
@@ -213,8 +224,10 @@ export function TasksPage() {
           quantity: values.quantity,
           ai_insight: values.ai_insight,
           enabled: values.enabled,
-          price_min: values.price_min ?? null,
-          price_max: values.price_max ?? null,
+          price_min:
+            values.price_min != null ? toSgd(values.price_min) : null,
+          price_max:
+            values.price_max != null ? toSgd(values.price_max) : null,
           scrape_interval: values.scrape_interval ?? null,
           result: { status: 'pending' },
         })
@@ -347,7 +360,7 @@ export function TasksPage() {
           width={560}
         >
           <Form form={form} layout="vertical" onFinish={(values) => void onSubmit(values)}>
-            <TaskFormFields />
+            <TaskFormFields currencySymbol={currencySymbol} />
           </Form>
         </Modal>
       </Space>
